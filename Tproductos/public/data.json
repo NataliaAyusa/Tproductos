@@ -1,0 +1,38 @@
+[
+    {
+        "id":1,
+        "name":"Aguila Minitorta Coco Triple",
+        "precio": "2.868",
+        "urlimg":"https://statics.dinoonline.com.ar/imagenes/full_600x600_ma/2183345_f.jpg"
+    },
+    {
+       "id":2,
+       "name":"Chocotorta Triple",
+       "precio": "1.850",
+       "urlimg":"https://http2.mlstatic.com/D_NQ_NP_650402-MLA84312508514_052025-O.webp" 
+    },
+    {
+        "id":3,
+        "name":"Oreo Triple",
+        "precio": "1.099",
+        "urlimg":"https://jumboargentina.vtexassets.com/arquivos/ids/867197-800-600?v=638826530579870000&width=800&height=600&aspect=true" 
+    },
+    {
+        "id":4,
+        "name":"Cofler Block Triple",
+        "precio": "1.550",
+        "urlimg":"https://cotillongonic.com.ar/wp-content/uploads/2020/08/1006596.jpg" 
+    },
+    {
+        "id":5,
+        "name":"Tatin Triple",
+        "precio": "1.700",
+        "urlimg":"https://acdn-us.mitiendanube.com/stores/001/185/658/products/tatintriple-ff27fdae99193d4d1e17147739145896-640-0.jpg" 
+    }, 
+    {
+        "id":6,
+        "name":"Rasta Negro",
+        "precio": "899",
+        "urlimg":"https://acdn-us.mitiendanube.com/stores/001/185/658/products/rastanegro-f0c2decae45778a8e617150148107173-640-0.jpg" 
+    }
+]

@@ -1,0 +1,27 @@
+.Cont-navbar {
+  background-color: #7923af; 
+  padding: 0px 80px;
+  width: 100%; 
+  box-sizing: border-box; 
+}
+
+.Navbar {
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  width: 100%;
+}
+
+.logo {
+  height: 200px;
+}
+
+.Navbar h2 {
+  margin: 90px; 
+  color: #ffffff;
+  font-size: 30px;
+  font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+  background: linear-gradient(to right, #7923af, #B83280);
+  border-radius: 5px;
+  min-height: 4.5vh;
+}
