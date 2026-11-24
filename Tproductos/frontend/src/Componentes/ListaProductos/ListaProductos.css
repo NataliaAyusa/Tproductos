@@ -1,0 +1,188 @@
+.catalogo-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.catalogo-container h2 {
+  font-size: 2.2rem;
+  color: #2a0531;
+  margin-bottom: 30px;
+}
+
+/* Grilla adaptable para las tarjetas */
+.grid-productos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 25px;
+  padding: 10px;
+}
+
+/* Tarjeta individual de cada alfajor */
+.card-alfajor {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(86, 0, 114, 0.08);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-alfajor:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(121, 35, 175, 0.16);
+}
+
+.card-alfajor img {
+  width: 150px;        /* Ancho fijo controlado */
+  height: 150px;       /* Alto fijo controlado */
+  object-fit: contain; /* Evita que la imagen se deforme */
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+.card-alfajor h3 {
+  font-size: 1.3rem;
+  color: #333333;
+  margin: 10px 0 5px 0;
+}
+
+.card-alfajor p {
+  color: #666666;
+  font-size: 0.95rem;
+  margin-bottom: 20px;
+}
+
+
+.btn-detalles {
+  background-color: #8d2eaa;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-detalles:hover {
+  background-color: #b82eacec;
+}
+
+.btn-detalles:focus-visible {
+  box-shadow: 0 0 0 3px rgba(230, 70, 203, 0.35);
+}
+
+.buscador-container {
+  margin-bottom: 30px;
+  display: flex;
+  justify-content: center;
+}
+
+.input-buscador {
+  width: 100%;
+  max-width: 400px;
+  padding: 12px 20px;
+  font-size: 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-buscador:focus {
+  border-color: #e646cb;
+  box-shadow: 0 0 0 3px rgba(230, 70, 203, 0.22);
+}
+
+.no-encontrado {
+  grid-column: 1 / -1;
+  color: #777;
+  font-size: 1.1rem;
+  margin-top: 20px;
+}
+
+.paginacion-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 40px 0;
+  flex-wrap: wrap;
+}
+
+
+.btn-pag {
+  background-color: #faf5ff;
+  color: #560072;
+  border: 1px solid #e2c6f0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.btn-pag:hover:not(:disabled) {
+  background-color: #f3e8ff;
+  border-color: #e646cb;
+  color: #7923af;
+}
+
+.btn-pag:focus-visible {
+  box-shadow: 0 0 0 3px rgba(230, 70, 203, 0.3);
+}
+
+.btn-pag:disabled {
+  background-color: #f9f9f9;
+  color: #cccccc;
+  border-color: #eeeeee;
+  cursor: not-allowed;
+}
+
+
+.btn-pag-num {
+  background-color: #ffffff;
+  color: #560072;
+  border: 1px solid #e2c6f0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.btn-pag-num:hover {
+  background-color: #fdf2fa;
+  border-color: #e646cb;
+  color: #c0269b;
+}
+
+.btn-pag-num:focus-visible {
+  box-shadow: 0 0 0 3px rgba(230, 70, 203, 0.3);
+}
+
+
+.btn-pag-num.activo {
+  background-color: #f5d061;
+  color: #4a0e68;
+  border-color: #e646cb;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(230, 70, 203, 0.28);
+}
+
+.btn-pag:focus,
+.btn-pag-num:focus {
+  outline: none;
+}
+
+.btn-pag-num.activo:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(230, 70, 203, 0.35);
+}
