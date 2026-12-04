@@ -87,4 +87,22 @@
   margin: 0 0 18px 0;
 }
 
+.banner-btn-comprar {
+  margin-top: 20px;
+  width: fit-content;
+  align-self: flex-start;
+  background-color: #7816b5;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
 
+.banner-btn-comprar:hover {
+  background-color: #5a0e8a;
+  transform: translateY(-2px);
+}

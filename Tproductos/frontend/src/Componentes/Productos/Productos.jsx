@@ -7,7 +7,7 @@ const Productos = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        // Apuntamos directamente al endpoint que acabamos de probar en el navegador
+       
         fetch("http://localhost:8080/api/alfajores")
             .then((response) => response.json())
             .then((data) => {
@@ -30,7 +30,6 @@ const Productos = () => {
             ) : (
                 productos.map((producto) => (
                     <div className="card" key={producto.id}>
-                        {/* Como en tu JSON muchas imágenes vienen como null, ponemos una por defecto */}
                         <img 
                             className="card-img" 
                             src={producto.imagen || "https://via.placeholder.com/150"} 

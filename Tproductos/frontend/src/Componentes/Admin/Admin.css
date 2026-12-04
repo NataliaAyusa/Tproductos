@@ -34,6 +34,7 @@
 .admin-tabs {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .admin-tab {
@@ -45,6 +46,11 @@
   font-weight: 600;
   cursor: pointer;
   outline: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-tab:hover {
+  background: #f3e8ff;
 }
 
 .admin-tab.activa {
@@ -101,17 +107,28 @@
   color: #3b2647;
 }
 
-.admin-form input {
+.admin-form input,
+.admin-form select {
   padding: 10px 12px;
   border: 1.5px solid #d8b4e2;
   border-radius: 8px;
   font-size: 0.95rem;
+  background-color: #ffffff;
+  color: #1f1626;
   outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.admin-form input:focus {
+.admin-form input:focus,
+.admin-form select:focus {
   border-color: #e646cb;
   box-shadow: 0 0 0 3px rgba(230, 70, 203, 0.2);
+}
+
+.admin-error-campo {
+  color: #b91c1c;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .admin-form-acciones {
@@ -130,6 +147,7 @@
   font-weight: 600;
   cursor: pointer;
   outline: none;
+  transition: background-color 0.2s ease;
 }
 
 .admin-btn-primario:hover:not(:disabled) {
@@ -145,6 +163,10 @@
   font-weight: 600;
   cursor: pointer;
   outline: none;
+}
+
+.admin-btn-secundario:hover {
+  background: #ebd8f5;
 }
 
 .admin-tabla-wrapper {
@@ -342,4 +364,46 @@
   font-weight: 700;
   text-align: center;
   padding: 0 0.4rem;
+}
+
+input[type="number"].sin-spinner::-webkit-inner-spin-button,
+input[type="number"].sin-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"].sin-spinner {
+  -moz-appearance: textfield;
+}
+
+.admin-acordeon {
+  margin-top: 1rem;
+  border: 1px solid #e2c9ee;
+  border-radius: 10px;
+  background-color: #ffffff;
+  overflow: hidden;
+}
+
+.admin-acordeon-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background-color: #f5ebfa;
+  color: #560072;
+  border: none;
+  border-bottom: 1px solid #e2c9ee;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.admin-acordeon-header:hover {
+  background-color: #ebd8f5;
+}
+
+.admin-acordeon-body {
+  padding: 1rem;
 }

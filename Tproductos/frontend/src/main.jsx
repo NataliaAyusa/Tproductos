@@ -9,6 +9,8 @@ import Info from './Componentes/Info/Info.jsx'
 import Carrito from './Componentes/Carrito/Carrito.jsx'
 import Admin from './Componentes/Admin/Admin.jsx'
 import './index.css'
+import Login from './Componentes/Admin/Login.jsx'
+import RutaProtegida from './Componentes/RutaProtegida.jsx'
 
 const router = createBrowserRouter([
   {
@@ -36,12 +38,16 @@ const router = createBrowserRouter([
         element: <Carrito />,
       },
       {
-        path: '/admin',
-        element: <Admin />,
+        path: "Admin",
+        element: (
+          <RutaProtegida>
+            <Admin />
+          </RutaProtegida>
+        ),
       },
       {
-        path: '/Admin',
-        element: <Admin />,
+        path: '/Login',
+        element: <Login />,
       },
     ],
   },

@@ -1,73 +1,242 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import EstadisticasAdmin from "./EstadisticasAdmin";
 import "./Admin.css";
 
 const BASE_URL = "http://localhost:8080/api";
+const OPCION_NUEVA = "__nueva__";
+const REGEX_SOLO_LETRAS = /^[\p{L}\s-]+$/u;
 
 const estadoInicialForm = {
   id: null,
   nombre: "",
   precio: "",
   stock: "",
+  pesoGramos: "",
   imagen: "",
   tipo: "Simple",
   categoriaId: "",
+  marcaId: "",
+  nuevaCategoriaCobertura: "",
+  nuevaCategoriaRelleno: "",
+  nuevaMarcaNombre: "",
+};
+
+const obtenerEtiquetaCategoria = (categoria) => {
+  if (!categoria) return "";
+  if (categoria.nombre) return categoria.nombre;
+  const partes = [categoria.cobertura, categoria.relleno].filter(Boolean);
+  return partes.length > 0 ? partes.join(" - ") : `Categoría #${categoria.id}`;
 };
 
 const Admin = () => {
+  const navigate = useNavigate();
   const [tabActiva, setTabActiva] = useState("productos");
   const [alfajores, setAlfajores] = useState([]);
   const [ventas, setVentas] = useState([]);
+  const [categorias, setCategorias] = useState([]);
+  const [marcas, setMarcas] = useState([]);
   const [busqueda, setBusqueda] = useState("");
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [form, setForm] = useState(estadoInicialForm);
+  const [errorTipo, setErrorTipo] = useState("");
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState({ tipo: "", texto: "" });
 
-  const cargarAlfajores = async () => {
+  const getAuthHeaders = useCallback((includeJson = false) => {
+    const token = localStorage.getItem("token");
+    return {
+      ...(includeJson ? { "Content-Type": "application/json" } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+  }, []);
+
+  const manejarSesionVencida = useCallback((status) => {
+    if (status === 401 || status === 403) {
+      console.warn("Respuesta con estado:", status, "en ruta protegida");
+      return true;
+    }
+    return false;
+  }, []);
+
+  const cargarAlfajores = useCallback(async () => {
     try {
-      const res = await fetch(`${BASE_URL}/alfajores`);
+      const res = await fetch(`${BASE_URL}/alfajores`, {
+        headers: getAuthHeaders(),
+      });
       if (!res.ok) throw new Error("No se pudieron cargar los alfajores.");
       const data = await res.json();
       setAlfajores(Array.isArray(data) ? data : data.content ?? []);
     } catch (err) {
       setMensaje({ tipo: "error", texto: err.message });
     }
-  };
+  }, [getAuthHeaders]);
 
-  const cargarVentas = async () => {
+  const cargarVentas = useCallback(async () => {
     try {
-      const res = await fetch(`${BASE_URL}/ventas`);
+      const res = await fetch(`${BASE_URL}/ventas`, {
+        headers: getAuthHeaders(),
+      });
+      if (manejarSesionVencida(res.status)) return;
       if (!res.ok) return;
       const data = await res.json();
       setVentas(Array.isArray(data) ? data : []);
     } catch {
-      
+      // Silencioso si falla la carga inicial
     }
-  };
+  }, [getAuthHeaders, manejarSesionVencida]);
+
+  const cargarCategoriasYMarcas = useCallback(async () => {
+    try {
+      const [resCat, resMar] = await Promise.all([
+        fetch(`${BASE_URL}/categorias`, { headers: getAuthHeaders() }),
+        fetch(`${BASE_URL}/marcas`, { headers: getAuthHeaders() }),
+      ]);
+      if (resCat.ok) {
+        const dataCat = await resCat.json();
+        setCategorias(Array.isArray(dataCat) ? dataCat : dataCat.content ?? []);
+      }
+      if (resMar.ok) {
+        const dataMar = await resMar.json();
+        setMarcas(Array.isArray(dataMar) ? dataMar : dataMar.content ?? []);
+      }
+    } catch (err) {
+      console.error("Error cargando marcas/categorías:", err);
+    }
+  }, [getAuthHeaders]);
 
   useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login", { replace: true });
+      return;
+    }
     cargarAlfajores();
     cargarVentas();
-  }, []);
+    cargarCategoriasYMarcas();
+  }, [navigate, cargarAlfajores, cargarVentas, cargarCategoriasYMarcas]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    if (name === "tipo") {
+      const teniaNumeros = /[0-9]/.test(value);
+      const sinNumeros = value.replace(/[0-9]/g, "");
+
+      if (teniaNumeros) {
+        setErrorTipo("El campo tipo no puede contener números.");
+      } else if (sinNumeros.trim() && !REGEX_SOLO_LETRAS.test(sinNumeros.trim())) {
+        setErrorTipo("El campo tipo solo admite letras, espacios o guiones.");
+      } else {
+        setErrorTipo("");
+      }
+
+      setForm((prev) => ({ ...prev, tipo: sinNumeros }));
+      return;
+    }
+
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const resetearFormulario = () => {
+    setForm(estadoInicialForm);
+    setErrorTipo("");
+    setMostrarFormulario(false);
   };
 
   const handleToggleFormulario = () => {
     if (mostrarFormulario && form.id) {
       setForm(estadoInicialForm);
+      setErrorTipo("");
     }
     setMostrarFormulario((prev) => !prev);
   };
 
+  const crearMarcaNueva = async (nombreNuevo) => {
+    const nombreLimpio = nombreNuevo.trim();
+    if (!nombreLimpio) {
+      throw new Error("Ingresá un nombre para crear la marca.");
+    }
+
+    const res = await fetch(`${BASE_URL}/marcas`, {
+      method: "POST",
+      headers: getAuthHeaders(true),
+      body: JSON.stringify({ nombre: nombreLimpio }),
+    });
+
+    if (manejarSesionVencida(res.status)) {
+      return null;
+    }
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(errText || "No se pudo crear la marca.");
+    }
+
+    return await res.json();
+  };
+
+  const crearCategoriaNueva = async (cobertura, relleno) => {
+    const coberturaLimpia = cobertura.trim();
+    const rellenoLimpio = relleno.trim();
+    if (!coberturaLimpia || !rellenoLimpio) {
+      throw new Error("Ingresá cobertura y relleno para crear la categoría.");
+    }
+
+    const res = await fetch(`${BASE_URL}/categorias`, {
+      method: "POST",
+      headers: getAuthHeaders(true),
+      body: JSON.stringify({
+        cobertura: coberturaLimpia,
+        relleno: rellenoLimpio,
+      }),
+    });
+
+    if (manejarSesionVencida(res.status)) {
+      return null;
+    }
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(errText || "No se pudo crear la categoría.");
+    }
+
+    return await res.json();
+  };
+
+  const tipoLimpio = form.tipo.trim();
+  const tieneNombre = form.nombre.trim().length > 0;
+  const tienePrecioValido = form.precio !== "" && Number(form.precio) > 0;
+  const tieneTipoValido =
+    tipoLimpio.length > 0 &&
+    !/[0-9]/.test(tipoLimpio) &&
+    REGEX_SOLO_LETRAS.test(tipoLimpio);
+  const tieneCategoriaValida =
+    form.categoriaId === OPCION_NUEVA
+      ? form.nuevaCategoriaCobertura.trim().length > 0 &&
+        form.nuevaCategoriaRelleno.trim().length > 0
+      : Boolean(form.categoriaId);
+  const tieneMarcaValidaSiNueva =
+    form.marcaId === OPCION_NUEVA ? form.nuevaMarcaNombre.trim().length > 0 : true;
+
+  const formularioValido =
+    tieneNombre &&
+    tienePrecioValido &&
+    tieneTipoValido &&
+    tieneCategoriaValida &&
+    tieneMarcaValidaSiNueva;
+
+  const botonBloqueado = cargando || !formularioValido;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (botonBloqueado) return;
+
     setMensaje({ tipo: "", texto: "" });
 
     const precioNum = Number(form.precio);
-    const stockNum = Number(form.stock);
+    const stockNum = form.stock === "" ? 0 : Number(form.stock);
+    const pesoNum = form.pesoGramos === "" ? null : Number(form.pesoGramos);
 
     if (precioNum <= 0) {
       setMensaje({ tipo: "error", texto: "El precio debe ser mayor a cero." });
@@ -77,30 +246,62 @@ const Admin = () => {
       setMensaje({ tipo: "error", texto: "El stock no puede ser negativo." });
       return;
     }
+    if (pesoNum !== null && (Number.isNaN(pesoNum) || pesoNum <= 0)) {
+      setMensaje({ tipo: "error", texto: "El peso en gramos debe ser mayor a cero." });
+      return;
+    }
+    if (!tieneTipoValido) {
+      setErrorTipo("El campo tipo es obligatorio y no puede contener números.");
+      setMensaje({ tipo: "error", texto: "Revisá el campo tipo: no puede contener números." });
+      return;
+    }
 
     setCargando(true);
 
-    const esEdicion = Boolean(form.id);
-    const url = esEdicion
-      ? `${BASE_URL}/alfajores/${form.id}`
-      : `${BASE_URL}/alfajores`;
-    const method = esEdicion ? "PUT" : "POST";
-
-    const payload = {
-      nombre: form.nombre.trim(),
-      precio: precioNum,
-      stock: stockNum,
-      imagen: form.imagen.trim() || null,
-      tipo: form.tipo.trim() || "Clásico",
-      ...(form.categoriaId ? { categoria: { id: Number(form.categoriaId) } } : {}),
-    };
-
     try {
+      let marcaIdFinal = form.marcaId;
+      if (form.marcaId === OPCION_NUEVA) {
+        const marcaCreada = await crearMarcaNueva(form.nuevaMarcaNombre);
+        if (!marcaCreada) return;
+        marcaIdFinal = marcaCreada.id;
+        setMarcas((prev) => [...prev, marcaCreada]);
+      }
+
+      let categoriaIdFinal = form.categoriaId;
+      if (form.categoriaId === OPCION_NUEVA) {
+        const categoriaCreada = await crearCategoriaNueva(
+          form.nuevaCategoriaCobertura,
+          form.nuevaCategoriaRelleno
+        );
+        if (!categoriaCreada) return;
+        categoriaIdFinal = categoriaCreada.id;
+        setCategorias((prev) => [...prev, categoriaCreada]);
+      }
+
+      const esEdicion = Boolean(form.id);
+      const url = esEdicion
+        ? `${BASE_URL}/alfajores/${form.id}`
+        : `${BASE_URL}/alfajores`;
+      const method = esEdicion ? "PUT" : "POST";
+
+      const payload = {
+        nombre: form.nombre.trim(),
+        precio: precioNum,
+        stock: stockNum,
+        pesoGramos: pesoNum,
+        imagen: form.imagen.trim() || null,
+        tipo: tipoLimpio || "Simple",
+        ...(categoriaIdFinal ? { categoria: { id: Number(categoriaIdFinal) } } : {}),
+        marca: marcaIdFinal ? { id: Number(marcaIdFinal) } : null,
+      };
+
       const res = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(true),
         body: JSON.stringify(payload),
       });
+
+      if (manejarSesionVencida(res.status)) return;
 
       if (!res.ok) {
         const errText = await res.text();
@@ -111,8 +312,7 @@ const Admin = () => {
         tipo: "ok",
         texto: esEdicion ? "Alfajor actualizado." : "Alfajor creado con éxito.",
       });
-      setForm(estadoInicialForm);
-      setMostrarFormulario(false);
+      resetearFormulario();
       await cargarAlfajores();
     } catch (err) {
       setMensaje({ tipo: "error", texto: err.message });
@@ -124,14 +324,20 @@ const Admin = () => {
   const handleEditar = (alfajor) => {
     setTabActiva("productos");
     setMostrarFormulario(true);
+    setErrorTipo("");
     setForm({
       id: alfajor.id,
       nombre: alfajor.nombre ?? "",
       precio: alfajor.precio ?? alfajor.monto ?? "",
       stock: alfajor.stock ?? 0,
+      pesoGramos: alfajor.pesoGramos ?? alfajor.peso_gramos ?? "",
       imagen: alfajor.imagen ?? "",
-      tipo: alfajor.tipo ?? "Clásico",
+      tipo: alfajor.tipo ?? "Simple",
       categoriaId: alfajor.categoria?.id ?? "",
+      marcaId: alfajor.marca?.id ?? "",
+      nuevaCategoriaCobertura: "",
+      nuevaCategoriaRelleno: "",
+      nuevaMarcaNombre: "",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -143,17 +349,25 @@ const Admin = () => {
     try {
       const res = await fetch(`${BASE_URL}/alfajores/${id}`, {
         method: "DELETE",
+        headers: getAuthHeaders(),
       });
+
+      if (manejarSesionVencida(res.status)) return;
+
       if (!res.ok) throw new Error("No se pudo eliminar el alfajor.");
       setMensaje({ tipo: "ok", texto: "Alfajor eliminado." });
       if (form.id === id) {
-        setForm(estadoInicialForm);
-        setMostrarFormulario(false);
+        resetearFormulario();
       }
       await cargarAlfajores();
     } catch (err) {
       setMensaje({ tipo: "error", texto: err.message });
     }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    navigate("/login", { replace: true });
   };
 
   const alfajoresFiltrados = alfajores.filter((item) => {
@@ -191,6 +405,20 @@ const Admin = () => {
           >
             Ventas ({ventas.length})
           </button>
+          <button
+            type="button"
+            className="admin-tab"
+            onClick={() => navigate("/")}
+          >
+            Ver tienda
+          </button>
+          <button
+            type="button"
+            className="admin-tab"
+            onClick={handleLogout}
+          >
+            Cerrar sesión
+          </button>
         </div>
       </div>
 
@@ -216,33 +444,32 @@ const Admin = () => {
           </div>
 
           {mostrarFormulario && (
-            <form className="admin-form" onSubmit={handleSubmit}>
+            <form className="admin-form" onSubmit={handleSubmit} noValidate>
               <h2>{form.id ? `Editando #${form.id}` : "Nuevo alfajor"}</h2>
 
               <div className="admin-grid-form">
                 <label>
-                  Nombre
+                  Nombre *
                   <input
                     type="text"
                     name="nombre"
                     value={form.nombre}
                     onChange={handleChange}
                     placeholder="Ej: Havanna 70% Cacao"
-                    required
                   />
                 </label>
 
                 <label>
-                  Precio ($)
+                  Precio ($) *
                   <input
                     type="number"
                     step="0.01"
-                    min="0.01"
+                    min="20"
                     name="precio"
+                    className="sin-spinner"
                     value={form.precio}
                     onChange={handleChange}
                     placeholder="1500"
-                    required
                   />
                 </label>
 
@@ -255,31 +482,92 @@ const Admin = () => {
                     value={form.stock}
                     onChange={handleChange}
                     placeholder="20"
-                    required
                   />
                 </label>
 
                 <label>
-                  Tipo
+                  Peso (g)
+                  <input
+                    type="number"
+                    min="1"
+                    name="pesoGramos"
+                    value={form.pesoGramos}
+                    onChange={handleChange}
+                    placeholder="Ej: 55"
+                  />
+                </label>
+
+                <label>
+                  Tipo *
                   <input
                     type="text"
                     name="tipo"
                     value={form.tipo}
                     onChange={handleChange}
-                    placeholder="Clásico / Triple / Maicena"
+                    placeholder="Simple / Triple / Maicena"
                   />
+                  {errorTipo && <small className="admin-error-campo">{errorTipo}</small>}
                 </label>
 
                 <label>
-                  ID Categoría (opcional)
-                  <input
-                    type="number"
-                    min="1"
+                  Categoría *
+                  <select
                     name="categoriaId"
                     value={form.categoriaId}
                     onChange={handleChange}
-                    placeholder="Ej: 1"
-                  />
+                  >
+                    <option value="">Seleccionar categoría...</option>
+                    <option value={OPCION_NUEVA}>+ Nueva categoría...</option>
+                    {categorias.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {obtenerEtiquetaCategoria(c)}
+                      </option>
+                    ))}
+                  </select>
+                  {form.categoriaId === OPCION_NUEVA && (
+                    <>
+                      <input
+                        type="text"
+                        name="nuevaCategoriaCobertura"
+                        value={form.nuevaCategoriaCobertura}
+                        onChange={handleChange}
+                        placeholder="Cobertura (ej: Chocolate negro)"
+                      />
+                      <input
+                        type="text"
+                        name="nuevaCategoriaRelleno"
+                        value={form.nuevaCategoriaRelleno}
+                        onChange={handleChange}
+                        placeholder="Relleno (ej: Dulce de leche)"
+                      />
+                    </>
+                  )}
+                </label>
+
+                <label>
+                  Marca (opcional)
+                  <select
+                    name="marcaId"
+                    value={form.marcaId}
+                    onChange={handleChange}
+                  >
+                    <option value="">Sin marca...</option>
+                    <option value={OPCION_NUEVA}>+ Nueva marca...</option>
+                    {marcas.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.nombre}
+                      </option>
+                    ))}
+                  </select>
+                  {form.marcaId === OPCION_NUEVA && (
+                    <input
+                      type="text"
+                      name="nuevaMarcaNombre"
+                      value={form.nuevaMarcaNombre}
+                      onChange={handleChange}
+                      placeholder="Nombre de la nueva marca"
+                    />
+                  )}
                 </label>
 
                 <label>
@@ -298,14 +586,20 @@ const Admin = () => {
                 <button
                   type="button"
                   className="admin-btn-secundario"
-                  onClick={() => {
-                    setForm(estadoInicialForm);
-                    setMostrarFormulario(false);
-                  }}
+                  onClick={resetearFormulario}
                 >
                   Cancelar
                 </button>
-                <button type="submit" className="admin-btn-primario" disabled={cargando}>
+                <button
+                  type="submit"
+                  className="admin-btn-primario"
+                  disabled={botonBloqueado}
+                  aria-disabled={botonBloqueado}
+                  style={{
+                    opacity: botonBloqueado ? 0.45 : 1,
+                    cursor: botonBloqueado ? "not-allowed" : "pointer",
+                  }}
+                >
                   {cargando
                     ? "Guardando..."
                     : form.id
@@ -342,7 +636,10 @@ const Admin = () => {
             </div>
           </div>
 
-          <div className="admin-tabla-wrapper">
+          <div
+            className="admin-tabla-wrapper"
+            style={{ maxHeight: "430px", overflowY: "auto" }}
+          >
             <table className="admin-tabla">
               <thead>
                 <tr>
@@ -405,36 +702,49 @@ const Admin = () => {
           </div>
         </>
       ) : (
-        <div className="admin-tabla-wrapper">
-          <table className="admin-tabla">
-            <thead>
-              <tr>
-                <th>ID Venta</th>
-                <th>Fecha</th>
-                <th>Total</th>
-                <th>Ítems</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ventas.length === 0 ? (
+        <>
+          <EstadisticasAdmin ventas={ventas} />
+          <div className="admin-tabla-wrapper">
+            <table className="admin-tabla">
+              <thead>
                 <tr>
-                  <td colSpan="4" className="admin-vacio">
-                    Todavía no hay ventas registradas o el endpoint GET /api/ventas no está activo.
-                  </td>
+                  <th>ID Venta</th>
+                  <th>Fecha</th>
+                  <th>Total</th>
+                  <th>Ítems</th>
                 </tr>
-              ) : (
-                ventas.map((v) => (
-                  <tr key={v.id}>
-                    <td>#{v.id}</td>
-                    <td>{v.fecha || v.createdAt || "-"}</td>
-                    <td>${Number(v.total ?? 0).toFixed(2)}</td>
-                    <td>{Array.isArray(v.detalles) ? v.detalles.length : "-"}</td>
+              </thead>
+              <tbody>
+                {ventas.length === 0 ? (
+                  <tr>
+                    <td colSpan="4" className="admin-vacio">
+                      Todavía no hay ventas registradas o el endpoint GET /api/ventas no está activo.
+                    </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ) : (
+                  ventas.map((v) => {
+                    const montoTotal = Number(v.totalCompra ?? v.total ?? 0);
+                    const fechaFormateada = v.fecha
+                      ? new Date(v.fecha).toLocaleString("es-AR", {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })
+                      : "-";
+
+                    return (
+                      <tr key={v.id}>
+                        <td>#{v.id}</td>
+                        <td>{fechaFormateada}</td>
+                        <td>${montoTotal.toFixed(2)}</td>
+                        <td>{Array.isArray(v.detalles) ? v.detalles.length : "-"}</td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );

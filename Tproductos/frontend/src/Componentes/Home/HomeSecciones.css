@@ -1,0 +1,315 @@
+:root {
+  --morado-nav: #7816b5;
+  --morado-nav-oscuro: #5a0e8a;
+  --morado-suave-bg: #f7efff;
+  --morado-borde: #d9b8f0;
+  --texto-oscuro: #0f172a;
+  --texto-gris: #525266;
+}
+
+.home-secciones-wrap {
+  max-width: 1160px;
+  margin: 36px auto 64px;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.home-bloque-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.home-eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--morado-nav);
+  margin-bottom: 6px;
+}
+
+.home-titulo {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--texto-oscuro);
+}
+
+.home-subtitulo {
+  margin: 6px 0 0;
+  color: var(--texto-gris);
+  font-size: 1rem;
+}
+
+.home-link-ver-todos {
+  background: none;
+  border: none;
+  color: var(--morado-nav);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.home-link-ver-todos:hover {
+  text-decoration: underline;
+}
+
+/* --- LOS QUE MÁS VUELAN --- */
+.home-grid-stock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.home-card-producto {
+  background: #ffffff;
+  border: 1.5px solid var(--morado-borde);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-card-producto:hover {
+  transform: translateY(-4px);
+  border-color: var(--morado-nav);
+  box-shadow: 0 12px 24px rgba(120, 22, 181, 0.12);
+}
+
+.home-card-img-box {
+  position: relative;
+  background: var(--morado-suave-bg);
+  height: 185px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.home-card-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.home-badge-stock {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--morado-nav);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.home-card-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.home-card-marca {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-gris);
+}
+
+.home-card-nombre {
+  margin: 6px 0 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--texto-oscuro);
+  line-height: 1.3;
+}
+
+.home-card-precio {
+  margin: auto 0 14px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--texto-oscuro);
+}
+
+.home-btn-agregar {
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  background: var(--morado-nav);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.home-btn-agregar:hover {
+  background: var(--morado-nav-oscuro);
+}
+
+/* --- NUESTRAS MARCAS (SOLO NOMBRE) --- */
+.home-grid-marcas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.home-btn-marca {
+  background: #ffffff;
+  border: 1.5px solid var(--morado-borde);
+  border-radius: 16px;
+  padding: 18px 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--texto-oscuro);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.home-btn-marca:hover {
+  background: var(--morado-nav);
+  border-color: var(--morado-nav);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* --- TRADICIÓN ARGENTINA --- */
+.home-tradicion-card {
+  display: grid;
+  grid-template-columns: 1.35fr 0.9fr;
+  border: 1.5px solid var(--morado-borde);
+  border-radius: 26px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.home-tradicion-texto {
+  padding: 36px;
+}
+
+.home-pill-tradicion {
+  display: inline-block;
+  background: var(--morado-suave-bg);
+  color: var(--morado-nav);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 6px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.home-tradicion-titulo {
+  margin: 0 0 16px;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--texto-oscuro);
+}
+
+.home-tradicion-texto p {
+  margin: 0 0 14px;
+  color: var(--texto-gris);
+  line-height: 1.65;
+  font-size: 0.98rem;
+}
+
+.home-btn-principal {
+  margin-top: 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--morado-nav);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 13px 24px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.home-btn-principal:hover {
+  background: var(--morado-nav-oscuro);
+}
+
+.home-tradicion-panel {
+  background: linear-gradient(155deg, var(--morado-nav) 0%, var(--morado-nav-oscuro) 100%);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+.home-dato-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+  padding: 16px 18px;
+  color: #ffffff;
+}
+
+.home-dato-icono {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.home-dato-item strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.home-dato-item span {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.home-vacio {
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--morado-suave-bg);
+  color: var(--texto-gris);
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .home-grid-stock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-tradicion-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-grid-stock {
+    grid-template-columns: 1fr;
+  }
+
+  .home-bloque-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -11,7 +11,7 @@
   margin-bottom: 30px;
 }
 
-/* Grilla adaptable para las tarjetas */
+
 .grid-productos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -19,7 +19,7 @@
   padding: 10px;
 }
 
-/* Tarjeta individual de cada alfajor */
+
 .card-alfajor {
   background: #ffffff;
   border-radius: 12px;
@@ -37,9 +37,9 @@
 }
 
 .card-alfajor img {
-  width: 150px;        /* Ancho fijo controlado */
-  height: 150px;       /* Alto fijo controlado */
-  object-fit: contain; /* Evita que la imagen se deforme */
+  width: 150px;        
+  height: 150px;       
+  object-fit: contain; 
   border-radius: 8px;
   margin-bottom: 15px;
 }
